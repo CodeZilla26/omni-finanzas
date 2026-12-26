@@ -1,0 +1,120 @@
+<!-- Desktop Fixed Sidebar -->
+<aside class="app-sidebar" aria-label="Navegación principal">
+  <div class="sidebar-top">
+    <!-- Brand -->
+    <a class="brand" routerLink="/hoy">
+      <div class="brand-emblem">
+        <app-icon name="wallet" [size]="20" color="#151310"></app-icon>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name font-display">OmniWallet</span>
+        <span class="brand-tagline">Finanzas Personales</span>
+      </div>
+    </a>
+
+    <!-- Primary Quick Action -->
+    <button type="button" class="btn-primary sidebar-cta" (click)="onOpenModal()">
+      <app-icon name="plus" [size]="17" color="#151310"></app-icon>
+      <span>Registrar movimiento</span>
+    </button>
+
+    <!-- 3 Clean Navigation Views -->
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/hoy" routerLinkActive="active">
+        <app-icon name="sun" [size]="18" color="currentColor"></app-icon>
+        <span>Hoy</span>
+      </a>
+
+      <a class="nav-item" routerLink="/historial" routerLinkActive="active">
+        <app-icon name="layers" [size]="18" color="currentColor"></app-icon>
+        <span>Historial</span>
+      </a>
+
+      <a class="nav-item" routerLink="/cuentas" routerLinkActive="active">
+        <app-icon name="bank" [size]="18" color="currentColor"></app-icon>
+        <span>Cuentas</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Sidebar Footer: Export CSV & Session -->
+  <div class="sidebar-bottom">
+    <button
+      type="button"
+      class="nav-item export-trigger"
+      (click)="exportData()"
+      aria-label="Exportar historial en CSV"
+      title="Descargar copia de seguridad en CSV">
+      <app-icon name="download" [size]="17" color="currentColor"></app-icon>
+      <span>Exportar CSV</span>
+    </button>
+
+    @if (user(); as currentUser) {
+      <div class="user-session-row">
+        <div class="user-meta" [title]="currentUser.email">
+          <span class="user-name">{{ currentUser.displayName }}</span>
+          <span class="user-email">{{ currentUser.email }}</span>
+        </div>
+        <button
+          type="button"
+          class="logout-icon-btn"
+          (click)="signOut()"
+          aria-label="Cerrar sesión"
+          title="Cerrar sesión">
+          <app-icon name="log-out" [size]="16" color="currentColor"></app-icon>
+        </button>
+      </div>
+    }
+  </div>
+</aside>
+
+<!-- Mobile Top Bar -->
+<header class="mobile-topbar">
+  <a class="brand mobile-brand" routerLink="/hoy">
+    <div class="brand-emblem brand-emblem-sm">
+      <app-icon name="wallet" [size]="16" color="#151310"></app-icon>
+    </div>
+    <span class="brand-name font-display">OmniWallet</span>
+  </a>
+
+  <div class="mobile-top-actions">
+    <button
+      type="button"
+      class="mobile-icon-btn"
+      (click)="exportData()"
+      aria-label="Exportar CSV"
+      title="Exportar movimientos en CSV">
+      <app-icon name="download" [size]="17" color="currentColor"></app-icon>
+    </button>
+    @if (user()) {
+      <button
+        type="button"
+        class="mobile-icon-btn"
+        (click)="signOut()"
+        aria-label="Cerrar sesión"
+        title="Cerrar sesión">
+        <app-icon name="log-out" [size]="16" color="currentColor"></app-icon>
+      </button>
+    }
+    <button type="button" class="btn-primary mobile-add-btn" (click)="onOpenModal()">
+      <app-icon name="plus" [size]="16" color="#151310"></app-icon>
+      <span>Registrar</span>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile Bottom Tab Bar (3 tabs) -->
+<nav class="mobile-bottom-nav" aria-label="Navegación móvil">
+  <a class="mobile-tab" routerLink="/hoy" routerLinkActive="active">
+    <app-icon name="sun" [size]="19" color="currentColor"></app-icon>
+    <span>Hoy</span>
+  </a>
+  <a class="mobile-tab" routerLink="/historial" routerLinkActive="active">
+    <app-icon name="layers" [size]="19" color="currentColor"></app-icon>
+    <span>Historial</span>
+  </a>
+  <a class="mobile-tab" routerLink="/cuentas" routerLinkActive="active">
+    <app-icon name="bank" [size]="19" color="currentColor"></app-icon>
+    <span>Cuentas</span>
+  </a>
+</nav>

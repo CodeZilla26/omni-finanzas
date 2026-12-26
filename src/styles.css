@@ -1,0 +1,368 @@
+/* =========================================================
+   OMNIWALLET — DIRECCIÓN A: BITÁCORA PERSONAL OSCURA CÁLIDA
+   ========================================================= */
+
+:root {
+  --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+
+  /* Warm Charcoal Matte Palette */
+  --bg-app: #10100f;
+  --bg-sub: #161513;
+  --surface: #1c1b18;
+  --surface-alt: #24221e;
+  --surface-hover: #2c2924;
+  --surface-border: #2e2b26;
+  --surface-border-subtle: #23211d;
+
+  /* Typography */
+  --text-main: #f4f1ea;
+  --text-muted: #a39d92;
+  --text-subtle: #736d63;
+  --text-inverted: #151310;
+
+  /* Signature OmniWallet Warm Sand / Amber Accent */
+  --primary: #d4a373;
+  --primary-light: rgba(212, 163, 115, 0.14);
+  --primary-border: rgba(212, 163, 115, 0.36);
+
+  /* Organic Financial Semantics */
+  --income-green: #4ead86;
+  --income-green-light: rgba(78, 173, 134, 0.14);
+  --income-green-border: rgba(78, 173, 134, 0.34);
+
+  --expense-red: #df6b73;
+  --expense-red-light: rgba(223, 107, 115, 0.14);
+  --expense-red-border: rgba(223, 107, 115, 0.34);
+
+  --transfer-blue: #7aa7c7;
+  --transfer-blue-light: rgba(122, 167, 199, 0.14);
+  --transfer-blue-border: rgba(122, 167, 199, 0.34);
+
+  /* Subtle Editorial Shadows */
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 16px 36px -8px rgba(0, 0, 0, 0.55);
+  --glow-primary: 0 6px 20px -6px rgba(212, 163, 115, 0.38);
+  --glow-green: 0 6px 20px -6px rgba(78, 173, 134, 0.32);
+  --glow-red: 0 6px 20px -6px rgba(223, 107, 115, 0.32);
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Layout */
+  --sidebar-width: 248px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body.app-body {
+  font-family: var(--font-family);
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  min-height: 100vh;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Card Component */
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.card:hover {
+  border-color: #3a362f;
+}
+
+/* Button Reset & Styles */
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  transition: all 0.18s ease;
+  color: inherit;
+  user-select: none;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #d8ab7e 0%, #c18d58 100%);
+  color: var(--text-inverted);
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 14px rgba(212, 163, 115, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #e2b98f 0%, #cc9863 100%);
+  box-shadow: var(--glow-primary);
+  transform: translateY(-1px);
+}
+
+.btn-primary .icon-wrapper {
+  color: var(--text-inverted) !important;
+}
+
+.btn-success .icon-wrapper {
+  color: #0e1612 !important;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--surface-alt);
+  color: var(--text-main);
+  border: 1px solid var(--surface-border);
+  padding: 9px 16px;
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  font-size: 0.88rem;
+}
+
+.btn-secondary:hover {
+  background-color: var(--surface-hover);
+  border-color: #423e36;
+}
+
+.btn-success {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #4ead86 0%, #3a8e6c 100%);
+  color: #0e1612;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(78, 173, 134, 0.24);
+}
+
+.btn-success:hover {
+  box-shadow: var(--glow-green);
+  transform: translateY(-1px);
+}
+
+/* Form Controls in Warm Dark Mode */
+input, select, textarea {
+  font-family: inherit;
+  font-size: 0.94rem;
+  color: var(--text-main);
+  background-color: var(--bg-sub);
+  border: 1.5px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  color-scheme: dark;
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--text-subtle);
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--primary);
+  background-color: #191815;
+  box-shadow: 0 0 0 3px rgba(212, 163, 115, 0.18);
+}
+
+select {
+  cursor: pointer;
+}
+
+select option {
+  background-color: var(--bg-sub);
+  color: var(--text-main);
+}
+
+label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.badge-cash {
+  background-color: var(--income-green-light);
+  color: #79caa8;
+  border: 1px solid var(--income-green-border);
+}
+
+.badge-account {
+  background-color: var(--transfer-blue-light);
+  color: #9dc2dd;
+  border: 1px solid var(--transfer-blue-border);
+}
+
+.badge-transfer {
+  background-color: var(--transfer-blue-light);
+  color: #9dc2dd;
+  border: 1px solid var(--transfer-blue-border);
+}
+
+/* Shared Semantic Colors & Dots */
+.text-income { color: #79caa8; }
+.text-expense { color: #ef9aa0; }
+.text-transfer { color: #9dc2dd; }
+
+.type-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot-expense { background-color: var(--expense-red); }
+.dot-income { background-color: var(--income-green); }
+.dot-transfer { background-color: var(--transfer-blue); }
+
+/* Shared Empty State */
+.empty-box {
+  padding: 44px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.empty-box.empty-compact { padding: 26px 12px; gap: 10px; }
+.empty-box h3 { font-size: 1.12rem; font-weight: 700; color: #ffffff; }
+.empty-box p { font-size: 0.85rem; color: var(--text-muted); max-width: 440px; }
+
+/* Shared Modal & Form Primitives */
+.dark-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(4, 7, 13, 0.82);
+  backdrop-filter: blur(8px);
+  animation: backdropFade 0.2s ease-out;
+}
+
+.modal-header {
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--surface-border);
+  flex-shrink: 0;
+}
+
+.modal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--surface-alt);
+}
+.modal-close-btn:hover { background-color: var(--surface-hover); color: #ffffff; }
+
+.form-group { display: flex; flex-direction: column; }
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 600px) {
+  .form-row-2 { grid-template-columns: 1fr; }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes backdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Warm Dark Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-app);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #312d27;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #464037;
+}

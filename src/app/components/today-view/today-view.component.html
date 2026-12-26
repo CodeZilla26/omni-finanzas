@@ -1,0 +1,321 @@
+<div class="today-page animate-fade-in">
+  <!-- Editorial Top Bar -->
+  <header class="today-header">
+    <div class="greeting-block">
+      <span class="today-date">{{ formattedTodayDate }}</span>
+      <h1 class="today-greeting font-display">{{ greeting }}</h1>
+    </div>
+  </header>
+
+  <!-- Hero: Saldo Disponible Real + Cuentas Compactas -->
+  <section class="card hero-balance-card">
+    <div class="hero-balance-main">
+      <div class="hero-left">
+        <span class="eyebrow">Saldo disponible total</span>
+        <div class="hero-amount font-display tabular-nums">
+          <span class="hero-currency">{{ currency() }}</span>
+          <span>{{ summary().totalNetWorth | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <div class="hero-splits">
+        <div class="split-pill">
+          <span class="split-label">En cuentas</span>
+          <strong class="split-value tabular-nums">{{ currency() }} {{ summary().bankBalance | number:'1.2-2' }}</strong>
+        </div>
+        <div class="split-pill">
+          <span class="split-label">En efectivo</span>
+          <strong class="split-value split-cash tabular-nums">{{ currency() }} {{ summary().cashBalance | number:'1.2-2' }}</strong>
+        </div>
+      </div>
+    </div>
+
+    @if (accounts().length > 0) {
+      <div class="hero-accounts-strip">
+        <div class="hero-accounts-chips">
+          @for (acc of accounts(); track acc.id) {
+            <button type="button" class="hero-acc-chip" (click)="goToView('accounts')">
+              <span class="acc-dot" [style.backgroundColor]="acc.color"></span>
+              <span class="hero-acc-name">{{ acc.name }}</span>
+              <strong class="hero-acc-bal tabular-nums">{{ currency() }} {{ acc.currentBalance | number:'1.2-2' }}</strong>
+            </button>
+          }
+        </div>
+        <button type="button" class="inline-link hero-accounts-link" (click)="goToView('accounts')">
+          <span>Cuentas</span>
+          <app-icon name="arrow-right" [size]="14" color="currentColor"></app-icon>
+        </button>
+      </div>
+    }
+  </section>
+
+  <!-- Quick Transit Card Strip (Tarjeta Tren) -->
+  @for (card of transitCards(); track card.id) {
+    <section class="card transit-quick-card">
+      <div class="transit-row-main">
+        <div class="transit-info">
+          <div class="transit-title-line">
+            <span class="transit-badge">
+              <app-icon name="navigation" [size]="14" color="#e2b688"></app-icon>
+              <span>{{ card.name }}</span>
+            </span>
+            <span class="transit-fare-pill" [class.is-holiday]="getTransitFareInfo(card).isHolidayRate">
+              Hoy: {{ currency() }} {{ getTransitFareInfo(card).amount | number:'1.2-2' }} · {{ getTransitFareInfo(card).reason }}
+            </span>
+          </div>
+          <div class="transit-balance-line tabular-nums">
+            <span class="transit-bal-val">{{ currency() }} {{ card.currentBalance | number:'1.2-2' }}</span>
+            <span class="transit-trips-left">≈ {{ getEstimatedTripsLeft(card) }} viajes regulares</span>
+          </div>
+        </div>
+
+        <div class="transit-actions">
+          <button
+            type="button"
+            class="btn-transit-holiday"
+            [class.active]="getTransitFareInfo(card).isHolidayRate"
+            (click)="toggleTransitHoliday(card)"
+            title="Alternar tarifa feriado / domingo">
+            {{ getTransitFareInfo(card).isHolidayRate ? 'Feriado ✓' : '¿Feriado?' }}
+          </button>
+
+          <button
+            type="button"
+            class="btn-primary btn-transit-trip"
+            [disabled]="isTransitBusy()"
+            (click)="logQuickTransitTrip(card, 1)"
+            [attr.aria-label]="'Registrar 1 viaje en ' + card.name">
+            <span>+1 Viaje</span>
+            <strong class="tabular-nums">{{ currency() }} {{ getTransitFareInfo(card).amount | number:'1.2-2' }}</strong>
+          </button>
+
+          <button
+            type="button"
+            class="btn-secondary btn-transit-recharge"
+            [class.active]="rechargeCardId() === card.id"
+            (click)="toggleQuickRecharge(card.id)">
+            <app-icon name="cash" [size]="14" color="#79caa8"></app-icon>
+            <span>Recargar</span>
+          </button>
+        </div>
+      </div>
+
+      @if (rechargeCardId() === card.id) {
+        <div class="transit-recharge-bar">
+          <span class="recharge-origin-note">Sale de <strong>Efectivo</strong>:</span>
+          <div class="recharge-presets">
+            @for (amt of quickRechargeAmounts; track amt) {
+              <button
+                type="button"
+                class="recharge-chip tabular-nums"
+                [disabled]="isTransitBusy()"
+                (click)="submitQuickRecharge(card, amt)">
+                + {{ currency() }} {{ amt }}
+              </button>
+            }
+          </div>
+          <div class="recharge-custom-form">
+            <input
+              type="number"
+              class="recharge-input"
+              [(ngModel)]="rechargeAmount"
+              step="0.50"
+              min="0.50"
+              placeholder="Otro monto" />
+            <button
+              type="button"
+              class="btn-success btn-recharge-ok"
+              [disabled]="isTransitBusy() || !rechargeAmount || rechargeAmount <= 0"
+              (click)="submitQuickRecharge(card)">
+              Recargar
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (transitFeedback()) {
+        <div class="transit-feedback">{{ transitFeedback() }}</div>
+      }
+    </section>
+  }
+
+  <!-- 2-Column Editorial Grid: Pulso + Actividad Reciente -->
+  <div class="today-grid">
+    <!-- Left: Pulso del Día y del Mes -->
+    <section class="card pulse-card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Pulso del mes</h2>
+          <p class="card-sub">Cuota diaria en vivo y resumen de gastos</p>
+        </div>
+      </div>
+
+      <!-- Gasto Diario hasta Fin de Mes (lógica /diario) -->
+      @if (accounts().length > 0) {
+        @let daily = dailyAllowance();
+        <div class="daily-allowance-box" [class.is-over]="daily.status === 'over'" [class.is-empty]="daily.status === 'empty'">
+          <div class="daily-head">
+            <span class="daily-title">
+              <app-icon name="calendar" [size]="14" color="#d4a373"></app-icon>
+              <span>Gasto diario hasta fin de mes</span>
+            </span>
+            <span class="daily-range-pill tabular-nums">
+              {{ daily.daysRemaining }} {{ daily.daysRemaining === 1 ? 'día' : 'días' }} · {{ daily.rangeLabel }}
+            </span>
+          </div>
+
+          @if (daily.status === 'empty') {
+            <p class="daily-empty-msg">Sin saldo disponible en tu patrimonio para el resto del mes.</p>
+          } @else {
+            <div class="daily-main-row">
+              <div class="daily-primary">
+                <span class="daily-label">
+                  @if (daily.status === 'fresh') {
+                    Puedes gastar hoy
+                  } @else if (daily.status === 'on-track') {
+                    Te queda para hoy
+                  } @else {
+                    Excedido hoy por
+                  }
+                </span>
+                <strong
+                  class="daily-amount tabular-nums"
+                  [class.text-income]="daily.status === 'fresh' || daily.status === 'on-track'"
+                  [class.text-expense]="daily.status === 'over'">
+                  {{ currency() }}
+                  {{ (daily.status === 'over' ? daily.excessToday : daily.remainingToday) | number:'1.2-2' }}
+                  @if (daily.status === 'fresh') {
+                    <span class="daily-unit">/ día</span>
+                  }
+                </strong>
+              </div>
+
+              @if (daily.status !== 'fresh') {
+                <div class="daily-quota-meta tabular-nums">
+                  <span>{{ daily.status === 'over' ? 'Cuota de hoy era' : 'Cuota diaria' }}</span>
+                  <strong>{{ currency() }} {{ daily.dailyQuota | number:'1.2-2' }}</strong>
+                </div>
+              }
+            </div>
+
+            <div class="daily-progress-track" aria-hidden="true">
+              <div
+                class="daily-progress-fill"
+                [class.fill-over]="daily.status === 'over'"
+                [style.width.%]="daily.usedPercent">
+              </div>
+            </div>
+
+            @if (daily.nextDaysQuota !== null && daily.status !== 'fresh') {
+              <p class="daily-tomorrow-note tabular-nums">
+                @if (daily.status === 'on-track') {
+                  Si no gastas más hoy (desde mañana):
+                } @else {
+                  Nueva cuota desde mañana:
+                }
+                <strong>{{ currency() }} {{ daily.nextDaysQuota | number:'1.2-2' }} / día</strong>
+              </p>
+            }
+          }
+        </div>
+      }
+
+      <div class="pulse-metrics">
+        <div class="pulse-stat pulse-today">
+          <span class="pulse-label">Gastado hoy</span>
+          <strong class="pulse-value tabular-nums">{{ currency() }} {{ todayStats().spent | number:'1.2-2' }}</strong>
+          <span class="pulse-note">
+            {{ todayStats().count === 0 ? 'Sin movimientos hoy' : todayStats().count + (todayStats().count === 1 ? ' movimiento hoy' : ' movimientos hoy') }}
+          </span>
+        </div>
+
+        <div class="pulse-stat">
+          <span class="pulse-label">Gastos este mes</span>
+          <strong class="pulse-value text-expense tabular-nums">{{ currency() }} {{ monthStats().expense | number:'1.2-2' }}</strong>
+          <span class="pulse-note">Ingresos: {{ currency() }} {{ monthStats().income | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      @if (monthStats().topCategories.length > 0) {
+        <div class="top-cats-block">
+          <span class="sub-eyebrow">Dónde se fue más este mes</span>
+          <div class="top-cats-list">
+            @for (cat of monthStats().topCategories; track cat.name) {
+              <div class="top-cat-row">
+                <div class="top-cat-left">
+                  <span class="cat-dot" [style.backgroundColor]="cat.color"></span>
+                  <span class="top-cat-name">{{ cat.name }}</span>
+                </div>
+                <div class="top-cat-right tabular-nums">
+                  <span class="top-cat-pct">{{ cat.percentage }}%</span>
+                  <strong class="top-cat-amt">{{ currency() }} {{ cat.total | number:'1.2-2' }}</strong>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- Right: Actividad Reciente (Últimos 5 movimientos) -->
+    <section class="card recent-activity-card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Actividad reciente</h2>
+          <p class="card-sub">Últimos movimientos registrados</p>
+        </div>
+        <button type="button" class="inline-link" (click)="goToView('transactions')">
+          <span>Ver historial</span>
+          <app-icon name="arrow-right" [size]="14" color="currentColor"></app-icon>
+        </button>
+      </div>
+
+      @if (recentTransactions().length === 0) {
+        <div class="empty-box empty-compact">
+          <p>Todavía no hay movimientos registrados.</p>
+          <button type="button" class="btn-primary btn-sm" (click)="openRegister()">
+            <app-icon name="plus" [size]="15" color="#151310"></app-icon>
+            <span>Registrar primer movimiento</span>
+          </button>
+        </div>
+      } @else {
+        <div class="recent-list">
+          @for (tx of recentTransactions(); track tx.id) {
+            <div class="recent-row">
+              <div class="recent-left">
+                <div
+                  class="recent-avatar"
+                  [style.backgroundColor]="categoryMap().get(tx.categoryId)?.bgColor ?? 'rgba(163, 157, 146, 0.14)'"
+                  [style.color]="categoryMap().get(tx.categoryId)?.color ?? '#a39d92'">
+                  <app-icon
+                    [name]="categoryMap().get(tx.categoryId)?.icon ?? 'tag'"
+                    [size]="17"
+                    [color]="categoryMap().get(tx.categoryId)?.color ?? '#a39d92'">
+                  </app-icon>
+                </div>
+                <div class="recent-info">
+                  <div class="recent-title-line">
+                    <span class="recent-desc">{{ tx.description }}</span>
+                  </div>
+                  <span class="recent-meta">
+                    {{ tx.date }} &bull; {{ tx.categoryName }} &bull; {{ tx.accountName }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="recent-amount tabular-nums" [class.text-income]="tx.type === 'income'" [class.text-expense]="tx.type === 'expense'" [class.text-transfer]="tx.type === 'transfer'">
+                @if (tx.type === 'income') {
+                  + {{ currency() }} {{ tx.amount | number:'1.2-2' }}
+                } @else if (tx.type === 'expense') {
+                  - {{ currency() }} {{ tx.amount | number:'1.2-2' }}
+                } @else {
+                  ⇄ {{ currency() }} {{ tx.amount | number:'1.2-2' }}
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</div>

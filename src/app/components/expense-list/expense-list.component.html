@@ -1,0 +1,262 @@
+<div class="card dark-transactions-card">
+  <!-- Header -->
+  <div class="tx-header">
+    <div class="header-left">
+      <div class="section-icon bubble-accent">
+        <app-icon name="layers" [size]="20" color="#d4a373"></app-icon>
+      </div>
+      <h3 class="section-title">Historial</h3>
+    </div>
+
+    <div class="header-right">
+      <span class="count-badge">
+        {{ filteredTransactions().length }} {{ filteredTransactions().length === 1 ? 'movimiento' : 'movimientos' }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Filters Toolbar -->
+  <div class="dark-toolbar">
+    <!-- Top row: Search & Type Tabs -->
+    <div class="toolbar-row-top">
+      <!-- Search Input -->
+      <div class="search-wrap">
+        <span class="search-icon">
+          <app-icon name="search" [size]="16" color="#736d63"></app-icon>
+        </span>
+        <input
+          type="text"
+          [ngModel]="filter().search"
+          (ngModelChange)="setFilter({ search: $event })"
+          placeholder="Buscar descripción, cuenta, categoría o notas..." />
+        @if (filter().search) {
+          <button type="button" class="clear-search-btn" (click)="setFilter({ search: '' })" title="Borrar">
+            <app-icon name="x" [size]="14" color="#a39d92"></app-icon>
+          </button>
+        }
+      </div>
+
+      <!-- Type Filter Pills -->
+      <div class="type-filter-pills">
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="filter().type === 'all'"
+          (click)="setFilter({ type: 'all' })">
+          Todos
+        </button>
+        <button
+          type="button"
+          class="pill-btn pill-expense"
+          [class.active]="filter().type === 'expense'"
+          (click)="setFilter({ type: 'expense' })">
+          <span class="type-dot dot-expense"></span>
+          <span>Gastos</span>
+        </button>
+        <button
+          type="button"
+          class="pill-btn pill-income"
+          [class.active]="filter().type === 'income'"
+          (click)="setFilter({ type: 'income' })">
+          <span class="type-dot dot-income"></span>
+          <span>Ingresos</span>
+        </button>
+        <button
+          type="button"
+          class="pill-btn pill-transfer"
+          [class.active]="filter().type === 'transfer'"
+          (click)="setFilter({ type: 'transfer' })">
+          <span class="type-dot dot-transfer"></span>
+          <span>Transferencias</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom row: Dropdowns & Day filter -->
+    <div class="toolbar-row-bottom">
+      <!-- Category Filter -->
+      <select [ngModel]="filter().categoryId" (ngModelChange)="setFilter({ categoryId: $event })" class="select-filter">
+        <option value="">Todas las categorías</option>
+        @for (c of categories(); track c.id) {
+          <option [value]="c.id">{{ c.name }}</option>
+        }
+      </select>
+
+      <!-- Account Filter -->
+      <select [ngModel]="filter().accountId" (ngModelChange)="setFilter({ accountId: $event })" class="select-filter">
+        <option value="">Todas las cuentas</option>
+        @for (a of accounts(); track a.id) {
+          <option [value]="a.id">{{ a.name }}</option>
+        }
+      </select>
+
+      <!-- Filter by Exact Day -->
+      <div class="date-day-filter" [class.has-date]="!!filter().date">
+        <span class="date-filter-icon" aria-hidden="true">
+          <app-icon name="calendar" [size]="15" [color]="filter().date ? '#e2b688' : '#736d63'"></app-icon>
+        </span>
+        <input
+          type="date"
+          class="date-filter-input"
+          [ngModel]="filter().date"
+          (ngModelChange)="setFilter({ date: $event || '' })"
+          aria-label="Filtrar por día"
+          title="Filtrar movimientos por día" />
+        @if (filter().date) {
+          <button
+            type="button"
+            class="date-quick-clear"
+            (click)="setFilter({ date: '' })"
+            title="Quitar filtro de día"
+            aria-label="Quitar filtro de día">
+            <app-icon name="x" [size]="13" color="#a39d92"></app-icon>
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="date-today-btn"
+            (click)="setTodayDateFilter()"
+            title="Ver solo movimientos de hoy">
+            Hoy
+          </button>
+        }
+      </div>
+
+      <!-- Clear filters button -->
+      @if (hasActiveFilters()) {
+        <button type="button" class="btn-clear-filters" (click)="resetAllFilters()">
+          <app-icon name="x" [size]="14" color="#ef9aa0"></app-icon>
+          <span>Limpiar filtros</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Transactions List -->
+  @if (filteredTransactions().length === 0) {
+    <div class="empty-box">
+      <div class="empty-icon-circle">
+        <app-icon name="search" [size]="32" color="#736d63"></app-icon>
+      </div>
+      <h3>No hay movimientos que coincidan</h3>
+      <p>Intenta cambiando o limpiando los filtros seleccionados.</p>
+      <div class="empty-actions">
+        @if (hasActiveFilters()) {
+          <button type="button" class="btn-secondary" (click)="resetAllFilters()">Limpiar filtros</button>
+        }
+        <button type="button" class="btn-primary" (click)="openRegister()">
+          <app-icon name="plus" [size]="16" color="#151310"></app-icon>
+          <span>Registrar movimiento</span>
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="tx-list">
+      @for (tx of filteredTransactions(); track tx.id) {
+        <div class="tx-row" [class.row-income]="tx.type === 'income'" [class.row-transfer]="tx.type === 'transfer'">
+          <!-- Left: Icon & Description -->
+          <div class="tx-left">
+            <div
+              class="tx-icon-avatar"
+              [style.backgroundColor]="categoryMap().get(tx.categoryId)?.bgColor ?? 'rgba(163, 157, 146, 0.14)'"
+              [style.color]="categoryMap().get(tx.categoryId)?.color ?? '#a39d92'">
+              <app-icon
+                [name]="categoryMap().get(tx.categoryId)?.icon ?? 'tag'"
+                [size]="20"
+                [color]="categoryMap().get(tx.categoryId)?.color ?? '#a39d92'">
+              </app-icon>
+            </div>
+
+            <div class="tx-info">
+              <div class="tx-title-row">
+                <span class="tx-desc">{{ tx.description }}</span>
+                <span
+                  class="category-tag"
+                  [style.color]="categoryMap().get(tx.categoryId)?.color ?? '#a39d92'"
+                  [style.backgroundColor]="categoryMap().get(tx.categoryId)?.bgColor ?? 'rgba(163, 157, 146, 0.14)'">
+                  {{ tx.categoryName }}
+                </span>
+              </div>
+
+              <div class="tx-meta-row">
+                <!-- Date -->
+                <span class="meta-item">
+                  <app-icon name="calendar" [size]="13" color="#736d63"></app-icon>
+                  {{ tx.date }}
+                </span>
+
+                <!-- Account / Cash badges -->
+                @if (tx.type === 'transfer') {
+                  <span class="badge badge-transfer">
+                    <app-icon name="arrow-left-right" [size]="12" color="#9dc2dd"></app-icon>
+                    {{ tx.accountName }} → {{ tx.toAccountName }}
+                  </span>
+                } @else if (tx.isCash) {
+                  <span class="badge badge-cash">
+                    <app-icon name="cash" [size]="12" color="#79caa8"></app-icon>
+                    {{ tx.accountName }}
+                  </span>
+                } @else {
+                  <span class="badge badge-account">
+                    <app-icon name="bank" [size]="12" color="#9dc2dd"></app-icon>
+                    {{ tx.accountName }}
+                  </span>
+                }
+
+                <!-- Notes if any -->
+                @if (tx.notes) {
+                  <span class="meta-notes" title="{{ tx.notes }}">
+                    {{ tx.notes }}
+                  </span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Amount & Actions -->
+          <div class="tx-right">
+            <div class="amount-wrap">
+              @if (tx.type === 'income') {
+                <span class="tx-amount text-income">+ {{ currency() }} {{ tx.amount | number:'1.2-2' }}</span>
+              } @else if (tx.type === 'expense') {
+                <span class="tx-amount text-expense">- {{ currency() }} {{ tx.amount | number:'1.2-2' }}</span>
+              } @else {
+                <span class="tx-amount text-transfer">⇄ {{ currency() }} {{ tx.amount | number:'1.2-2' }}</span>
+              }
+            </div>
+
+            <!-- Edit & Delete actions -->
+            <div class="row-actions-wrap">
+              @if (confirmDeleteId() === tx.id) {
+                <div class="confirm-box">
+                  <span>¿Eliminar?</span>
+                  <button type="button" class="btn-yes" [disabled]="deletingId() === tx.id" (click)="confirmDelete(tx.id)">
+                    {{ deletingId() === tx.id ? '...' : 'Sí' }}
+                  </button>
+                  <button type="button" class="btn-no" [disabled]="deletingId() === tx.id" (click)="confirmDeleteId.set(null)">No</button>
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  class="btn-edit-row"
+                  (click)="editTransaction(tx)"
+                  [attr.aria-label]="'Editar ' + tx.description"
+                  title="Editar movimiento">
+                  <app-icon name="edit" [size]="15" color="currentColor"></app-icon>
+                </button>
+                <button
+                  type="button"
+                  class="btn-delete-row"
+                  (click)="confirmDeleteId.set(tx.id)"
+                  [attr.aria-label]="'Eliminar ' + tx.description"
+                  title="Eliminar movimiento">
+                  <app-icon name="trash" [size]="15" color="#736d63"></app-icon>
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

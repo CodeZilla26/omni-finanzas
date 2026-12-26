@@ -1,0 +1,300 @@
+<div class="accounts-container animate-fade-in">
+  <!-- Top bar -->
+  <div class="view-header">
+    <div>
+      <h2 class="view-title">Cuentas</h2>
+      <p class="view-sub">Tus cuentas bancarias, tarjetas y efectivo</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-secondary" (click)="openTransferModal()" [disabled]="accounts().length < 2">
+        <app-icon name="arrow-left-right" [size]="16" color="#9dc2dd"></app-icon>
+        <span>Transferir</span>
+      </button>
+      <button type="button" class="btn-primary" (click)="openAddAccountModal()">
+        <app-icon name="plus" [size]="16" color="#151310"></app-icon>
+        <span>Nueva cuenta</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Accounts Cards Grid -->
+  @if (accounts().length === 0) {
+    <div class="card empty-box">
+      <app-icon name="bank" [size]="36" color="#d4a373"></app-icon>
+      <h3>No tienes cuentas registradas</h3>
+      <p>Crea tu primera cuenta bancaria, tarjeta o efectivo para empezar.</p>
+      <button type="button" class="btn-primary" (click)="openAddAccountModal()">
+        <app-icon name="plus" [size]="16" color="#151310"></app-icon>
+        <span>Crear primera cuenta</span>
+      </button>
+    </div>
+  } @else {
+    <div class="accounts-grid">
+      @for (acc of accounts(); track acc.id) {
+        <div class="card account-box" [style.borderTopColor]="acc.color">
+          <div class="acc-head">
+            <div class="acc-head-left">
+              <div class="acc-icon-badge" [style.backgroundColor]="acc.color + '22'" [style.color]="acc.color">
+                <app-icon [name]="acc.icon" [size]="19" [color]="acc.color"></app-icon>
+              </div>
+              <span class="acc-tag" [class.is-cash]="acc.type === 'cash'" [class.is-transit]="acc.isTransitCard">
+                {{ acc.isTransitCard ? 'Tarjeta transporte' : accountTypeLabels[acc.type] }}
+              </span>
+            </div>
+
+            <div class="acc-card-actions">
+              <button
+                type="button"
+                class="btn-acc-icon"
+                (click)="openEditAccountModal(acc)"
+                [attr.aria-label]="'Editar cuenta ' + acc.name"
+                title="Editar cuenta">
+                <app-icon name="edit" [size]="15" color="#a39d92"></app-icon>
+              </button>
+              <button
+                type="button"
+                class="btn-acc-icon btn-acc-delete"
+                (click)="openDeleteAccountModal(acc)"
+                [attr.aria-label]="'Eliminar cuenta ' + acc.name"
+                title="Eliminar o desactivar cuenta">
+                <app-icon name="trash" [size]="15" color="#a39d92"></app-icon>
+              </button>
+            </div>
+          </div>
+
+          <h3 class="acc-title">{{ acc.name }}</h3>
+
+          <div class="acc-balance-block">
+            <span class="balance-label">Saldo disponible</span>
+            <span class="balance-value tabular-nums" [class.negative]="acc.currentBalance < 0" [class.text-cash]="acc.type === 'cash'">
+              {{ currency() }} {{ acc.currentBalance | number:'1.2-2' }}
+            </span>
+          </div>
+
+          @if (acc.isTransitCard) {
+            <div class="transit-rules-strip">
+              <span>Lun–Sáb: <strong>{{ currency() }} {{ (acc.regularFare ?? 0.75) | number:'1.2-2' }}</strong></span>
+              <span>Dom / Fer: <strong>{{ currency() }} {{ (acc.holidayFare ?? 1.50) | number:'1.2-2' }}</strong></span>
+              @if (acc.rechargeFromCashOnly) {
+                <span>Recarga: <strong>Efectivo</strong></span>
+              }
+            </div>
+          }
+
+          <div class="acc-footer">
+            <span class="footer-count">{{ acc.transactionCount }} {{ acc.transactionCount === 1 ? 'movimiento' : 'movimientos' }}</span>
+            @if (acc.isTransitCard) {
+              <button type="button" class="btn-transfer-quick" (click)="openRechargeModal(acc)" [attr.aria-label]="'Recargar ' + acc.name" title="Recargar desde Efectivo">
+                <app-icon name="cash" [size]="13" color="#79caa8"></app-icon>
+                <span>Recargar</span>
+              </button>
+            } @else {
+              <button type="button" class="btn-transfer-quick" (click)="openTransferModal(acc.id)" [disabled]="accounts().length < 2" title="Transferir desde esta cuenta">
+                <app-icon name="arrow-left-right" [size]="13" color="#a39d92"></app-icon>
+                <span>Transferir</span>
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- CREATE / EDIT ACCOUNT MODAL -->
+@if (isAccountModalOpen()) {
+  <div class="dark-modal-overlay" (click)="onAccountBackdropClick($event)">
+    <div class="dark-modal-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <div class="modal-icon bubble-accent">
+            <app-icon [name]="editingAccountId() ? 'edit' : 'bank'" [size]="20" color="#e2b688"></app-icon>
+          </div>
+          <div>
+            <h3>{{ editingAccountId() ? 'Editar cuenta' : 'Nueva cuenta' }}</h3>
+            <p>
+              {{ editingAccountId() ? 'Actualiza los datos de tu cuenta' : 'Agrega una cuenta bancaria, tarjeta o efectivo' }}
+            </p>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" (click)="closeAccountModal()" aria-label="Cerrar">
+          <app-icon name="x" [size]="18" color="#a39d92"></app-icon>
+        </button>
+      </div>
+
+      <form (ngSubmit)="submitAccountForm()" class="modal-body-form">
+        @if (accountFormError()) {
+          <div class="modal-alert-error">{{ accountFormError() }}</div>
+        }
+
+        <div class="form-group">
+          <label for="acc-name-input">Nombre de la cuenta:</label>
+          <input
+            id="acc-name-input"
+            type="text"
+            [(ngModel)]="form.name"
+            name="accName"
+            placeholder="Ej. Scotiabank, Yape, Efectivo..."
+            required />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="acc-type-select">Tipo:</label>
+            <select id="acc-type-select" [(ngModel)]="form.type" name="accType">
+              <option value="bank">Cuenta bancaria</option>
+              <option value="cash">Efectivo</option>
+              <option value="wallet">Billetera digital</option>
+              <option value="savings">Ahorro</option>
+              <option value="card">Tarjeta de crédito</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="acc-balance-input">Saldo inicial ({{ currency() }}):</label>
+            <input
+              id="acc-balance-input"
+              type="number"
+              [(ngModel)]="form.initialBalance"
+              name="accBalance"
+              step="0.01"
+              placeholder="0.00" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Color:</label>
+          <div class="color-options">
+            @for (col of accountColors; track col) {
+              <button
+                type="button"
+                class="color-btn"
+                [style.backgroundColor]="col"
+                [class.selected]="form.color === col"
+                (click)="form.color = col"
+                [attr.aria-label]="'Color ' + col">
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Configuración opcional de Tarjeta de Transporte -->
+        <div class="transit-config-box">
+          <label class="transit-check-row">
+            <input type="checkbox" [(ngModel)]="form.isTransitCard" name="accIsTransit" />
+            <span>Configurar como tarjeta de transporte (tarifa automática)</span>
+          </label>
+
+          @if (form.isTransitCard) {
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="acc-fare-reg">Tarifa Lun–Sáb ({{ currency() }}):</label>
+                <input
+                  id="acc-fare-reg"
+                  type="number"
+                  [(ngModel)]="form.regularFare"
+                  name="accFareReg"
+                  step="0.05"
+                  min="0.01"
+                  placeholder="0.75" />
+              </div>
+              <div class="form-group">
+                <label for="acc-fare-hol">Tarifa Dom / Feriado ({{ currency() }}):</label>
+                <input
+                  id="acc-fare-hol"
+                  type="number"
+                  [(ngModel)]="form.holidayFare"
+                  name="accFareHol"
+                  step="0.05"
+                  min="0.01"
+                  placeholder="1.50" />
+              </div>
+            </div>
+
+            <label class="transit-check-row transit-sub-check">
+              <input type="checkbox" [(ngModel)]="form.rechargeFromCashOnly" name="accCashOnly" />
+              <span>Las recargas a esta tarjeta siempre salen de Efectivo</span>
+            </label>
+          }
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" (click)="closeAccountModal()">Cancelar</button>
+          <button type="submit" class="btn-primary" [disabled]="isSavingAccount()">
+            <app-icon name="check" [size]="16" color="#151310"></app-icon>
+            <span>{{ isSavingAccount() ? 'Guardando...' : editingAccountId() ? 'Guardar cambios' : 'Guardar cuenta' }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- DELETE / ARCHIVE ACCOUNT CONFIRMATION MODAL -->
+@if (deletingAccount(); as acc) {
+  <div class="dark-modal-overlay" (click)="onDeleteBackdropClick($event)">
+    <div class="dark-modal-card modal-sm" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <div class="modal-icon bubble-red">
+            <app-icon [name]="deleteBlockedByHistory() ? 'alert-triangle' : 'trash'" [size]="20" color="#fb7185"></app-icon>
+          </div>
+          <div>
+            <h3>{{ deleteBlockedByHistory() ? 'Desactivar cuenta con historial' : 'Eliminar cuenta' }}</h3>
+            <p>{{ acc.name }}</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" (click)="closeDeleteAccountModal()" aria-label="Cerrar">
+          <app-icon name="x" [size]="18" color="#a39d92"></app-icon>
+        </button>
+      </div>
+
+      <div class="modal-body-form">
+        <div class="delete-account-summary">
+          <div class="summary-row">
+            <span>Saldo actual:</span>
+            <strong>{{ currency() }} {{ acc.currentBalance | number:'1.2-2' }}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Movimientos registrados:</span>
+            <strong>{{ acc.transactionCount }}</strong>
+          </div>
+        </div>
+
+        @if (deleteError()) {
+          <div class="modal-alert-error">{{ deleteError() }}</div>
+        }
+
+        @if (deleteBlockedByHistory()) {
+          <div class="modal-alert-warning">
+            <p>
+              Esta cuenta tiene <strong>{{ acc.transactionCount }} {{ acc.transactionCount === 1 ? 'movimiento asociado' : 'movimientos asociados' }}</strong>, por lo que no puede borrarse para proteger tu historial.
+            </p>
+            <p>
+              Puedes <strong>desactivarla</strong> para ocultarla de tus cuentas activas conservando el historial.
+            </p>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="closeDeleteAccountModal()">Cancelar</button>
+            <button type="button" class="btn-warning" (click)="confirmArchiveAccount()" [disabled]="isDeletingAccount()">
+              {{ isDeletingAccount() ? 'Desactivando...' : 'Desactivar cuenta' }}
+            </button>
+          </div>
+        } @else {
+          <p class="delete-confirm-text">
+            ¿Deseas eliminar permanentemente la cuenta <strong>{{ acc.name }}</strong>? Esta acción no se puede deshacer.
+          </p>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="closeDeleteAccountModal()">Cancelar</button>
+            <button type="button" class="btn-danger" (click)="confirmDeleteAccount()" [disabled]="isDeletingAccount()">
+              <app-icon name="trash" [size]="15" color="#ffffff"></app-icon>
+              <span>{{ isDeletingAccount() ? 'Eliminando...' : 'Eliminar cuenta' }}</span>
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

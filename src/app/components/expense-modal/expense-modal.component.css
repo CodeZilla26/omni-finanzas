@@ -1,0 +1,349 @@
+/* Overlay, modal-header, form-group y form-row-2 heredados de styles.css */
+.dark-modal-container {
+  position: relative;
+  background-color: var(--surface);
+  border-radius: var(--radius-xl);
+  max-width: 600px;
+  width: 100%;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+  border: 1px solid var(--surface-border);
+  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bg-expense { background: linear-gradient(135deg, #df6b73, #b5454e); }
+.bg-income { background: linear-gradient(135deg, #4ead86, #2f8060); }
+.bg-transfer { background: linear-gradient(135deg, #7ca8c9, #4d7ea4); }
+
+.modal-title { font-size: 1.12rem; font-weight: 700; color: #ffffff; }
+.modal-subtitle { font-size: 0.78rem; color: var(--text-muted); }
+
+/* Type selector tabs */
+.type-selector-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 8px 24px;
+  gap: 8px;
+  background-color: var(--bg-sub);
+  border-bottom: 1px solid var(--surface-border);
+  flex-shrink: 0;
+}
+
+.type-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  border: 1px solid var(--surface-border-subtle);
+  color: var(--text-muted);
+}
+
+.type-tab-btn.active-expense {
+  background-color: rgba(223, 107, 115, 0.2);
+  color: #ef9aa0;
+  border-color: rgba(223, 107, 115, 0.45);
+}
+
+.type-tab-btn.active-income {
+  background-color: rgba(78, 173, 134, 0.2);
+  color: #79caa8;
+  border-color: rgba(78, 173, 134, 0.45);
+}
+
+.type-tab-btn.active-transfer {
+  background-color: rgba(124, 168, 201, 0.2);
+  color: #9dc2dd;
+  border-color: rgba(124, 168, 201, 0.45);
+}
+
+/* Modal Form Scrollable */
+.modal-form-scroll {
+  padding: 20px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.alert-error {
+  background-color: rgba(244, 63, 94, 0.15);
+  color: #fb7185;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+}
+
+.required {
+  color: var(--expense-red);
+}
+
+.amount-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.currency-prefix {
+  position: absolute;
+  left: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  pointer-events: none;
+}
+
+.amount-input-wrap input {
+  padding-left: 48px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* Account Select Grid */
+.account-select-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+}
+
+.acc-select-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--surface-border-subtle);
+  background-color: var(--bg-sub);
+  text-align: left;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.acc-select-btn:hover {
+  background-color: var(--surface-alt);
+  border-color: var(--primary-border);
+}
+
+.acc-select-btn.selected {
+  border-color: #d4a373;
+  background-color: rgba(212, 163, 115, 0.16);
+}
+
+.acc-btn-text {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.acc-btn-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.acc-btn-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.acc-btn-check {
+  margin-left: auto;
+}
+
+/* Category Grid */
+.category-select-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.cat-chip-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--surface-border-subtle);
+  background-color: var(--bg-sub);
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.cat-chip-btn:hover {
+  background-color: var(--surface-alt);
+}
+
+.cat-chip-btn.selected {
+  border-color: #d4a373;
+  background-color: rgba(212, 163, 115, 0.2);
+  box-shadow: 0 0 0 1px #d4a373;
+}
+
+.cat-chip-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cat-chip-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Transit Fare & Recharge Helpers */
+.transit-modal-banner {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--income-green-light);
+  border: 1px solid var(--income-green-border);
+  color: #79caa8;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.transit-banner-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.transit-quick-chips {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.transit-fare-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-sub);
+  border: 1px solid var(--primary-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.transit-fare-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.transit-fare-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.transit-fare-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.transit-fare-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.transit-pill-btn {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  border: 1px solid var(--surface-border);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.transit-pill-btn.active {
+  background-color: var(--primary-light);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.transit-pill-btn.holiday-btn.active {
+  background-color: rgba(226, 178, 92, 0.16);
+  border-color: rgba(226, 178, 92, 0.45);
+  color: #ecc67c;
+}
+
+/* Collapsible Notes Toggle */
+.notes-toggle-row {
+  display: flex;
+  align-items: center;
+}
+
+.btn-toggle-notes {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-subtle);
+}
+
+.btn-toggle-notes:hover {
+  color: var(--primary);
+}
+
+.modal-footer {
+  position: sticky;
+  bottom: 0;
+  background-color: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--surface-border);
+}
+
+@media (max-width: 600px) {
+  .type-selector-bar {
+    grid-template-columns: 1fr;
+  }
+}

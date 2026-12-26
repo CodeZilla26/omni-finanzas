@@ -1,0 +1,295 @@
+<div class="dark-modal-overlay" (click)="onBackdropClick($event)">
+  <!-- Modal Card Container -->
+  <div class="dark-modal-container" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <div class="modal-icon-wrap" [class.bg-expense]="activeType() === 'expense'" [class.bg-income]="activeType() === 'income'" [class.bg-transfer]="activeType() === 'transfer'">
+            <app-icon [name]="activeType() === 'expense' ? 'trending-down' : activeType() === 'income' ? 'trending-up' : 'arrow-left-right'" [size]="20" color="#ffffff"></app-icon>
+          </div>
+          <div>
+            <h3 class="modal-title">
+              {{
+                isEditing()
+                  ? (activeType() === 'income' ? 'Editar ingreso' : activeType() === 'expense' ? 'Editar gasto' : 'Editar transferencia')
+                  : (isTransferToCashOnlyCard ? 'Recargar ' + selectedToAccountObj?.name : 'Registrar movimiento')
+              }}
+            </h3>
+            <p class="modal-subtitle">
+              {{
+                isEditing()
+                  ? 'Corrige el concepto, monto, fecha, cuenta o categoría'
+                  : (isTransferToCashOnlyCard ? 'Las recargas hacia esta tarjeta siempre salen de Efectivo' : 'Anota un gasto, ingreso o transferencia')
+              }}
+            </p>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" (click)="close()" aria-label="Cerrar">
+          <app-icon name="x" [size]="18" color="#a39d92"></app-icon>
+        </button>
+      </div>
+
+      <!-- Type Switcher Tabs (Gasto / Ingreso / Transferencia) -->
+      <div class="type-selector-bar">
+        <button
+          type="button"
+          class="type-tab-btn"
+          [class.active-expense]="activeType() === 'expense'"
+          (click)="setType('expense')">
+          <span class="type-dot dot-expense"></span>
+          <span>Gasto</span>
+        </button>
+        <button
+          type="button"
+          class="type-tab-btn"
+          [class.active-income]="activeType() === 'income'"
+          (click)="setType('income')">
+          <span class="type-dot dot-income"></span>
+          <span>Ingreso</span>
+        </button>
+        <button
+          type="button"
+          class="type-tab-btn"
+          [class.active-transfer]="activeType() === 'transfer'"
+          (click)="setType('transfer')">
+          <span class="type-dot dot-transfer"></span>
+          <span>Transferencia</span>
+        </button>
+      </div>
+
+      <!-- Form Body Scrollable -->
+      <form (ngSubmit)="onSubmit()" class="modal-form-scroll">
+        <!-- Error Alert -->
+        @if (errorMessage()) {
+          <div class="alert-error">
+            <app-icon name="x" [size]="16" color="#f43f5e"></app-icon>
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
+        <!-- 1. En qué gasté / Concepto -->
+        <div class="form-group">
+          <label for="exp-desc">
+            {{ activeType() === 'expense' ? '¿En qué gastaste?' : activeType() === 'income' ? '¿De qué fue el ingreso?' : 'Concepto de la transferencia' }}
+            <span class="required">*</span>
+          </label>
+          <input
+            id="exp-desc"
+            type="text"
+            name="description"
+            [(ngModel)]="description"
+            [placeholder]="activeType() === 'expense' ? 'Ej. Almuerzo, Bodega, Pasaje...' : activeType() === 'income' ? 'Ej. Sueldo, Pago freelance...' : 'Ej. Retiro a efectivo o recarga Tren'"
+            autocomplete="off"
+            required />
+        </div>
+
+        <!-- 2. Precio & Día -->
+        <div class="form-row-2">
+          <!-- Precio / Monto -->
+          <div class="form-group">
+            <label for="exp-amount">Monto ({{ currency() }}) <span class="required">*</span></label>
+            <div class="amount-input-wrap">
+              <span class="currency-prefix">{{ currency() }}</span>
+              <input
+                id="exp-amount"
+                type="number"
+                name="amount"
+                [(ngModel)]="amount"
+                placeholder="0.00"
+                step="0.01"
+                min="0.01"
+                required />
+            </div>
+          </div>
+
+          <!-- Día / Fecha -->
+          <div class="form-group">
+            <label for="exp-date">Día / Fecha <span class="required">*</span></label>
+            <div class="date-input-wrap">
+              <input
+                id="exp-date"
+                type="date"
+                name="date"
+                [(ngModel)]="date"
+                (ngModelChange)="onDateChange()"
+                required />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Cuenta de origen o destino -->
+        @if (activeType() === 'transfer') {
+          @if (isTransferToCashOnlyCard) {
+            <div class="transit-modal-banner">
+              <span class="transit-banner-label">
+                <app-icon name="cash" [size]="14" color="#79caa8"></app-icon>
+                <span>Origen fijado en <strong>Efectivo</strong>. Montos rápidos:</span>
+              </span>
+              <div class="transit-quick-chips">
+                @for (amt of quickRechargeAmounts; track amt) {
+                  <button type="button" class="transit-pill-btn" [class.active]="amount === amt" (click)="amount = amt">
+                    {{ currency() }} {{ amt }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Cuenta de origen <span class="required">*</span></label>
+              <select [(ngModel)]="selectedAccountId" name="originAccount" [disabled]="isTransferToCashOnlyCard">
+                @for (acc of accounts(); track acc.id) {
+                  <option [value]="acc.id">{{ acc.name }}</option>
+                }
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Cuenta de destino <span class="required">*</span></label>
+              <select [ngModel]="toAccountId" (ngModelChange)="onTransferDestChange($event)" name="destAccount">
+                @for (acc of accounts(); track acc.id) {
+                  <option [value]="acc.id">{{ acc.name }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        } @else {
+          <div class="form-group">
+            <label>
+              {{ activeType() === 'expense' ? '¿De qué cuenta salió?' : '¿En qué cuenta ingresó?' }}
+              <span class="required">*</span>
+            </label>
+
+            <div class="account-select-grid">
+              @for (acc of accounts(); track acc.id) {
+                <button
+                  type="button"
+                  class="acc-select-btn"
+                  [class.selected]="selectedAccountId === acc.id"
+                  (click)="selectAccount(acc.id)">
+                  <div class="acc-btn-icon" [style.color]="acc.color">
+                    <app-icon [name]="acc.icon" [size]="18" [color]="acc.color"></app-icon>
+                  </div>
+                  <div class="acc-btn-text">
+                    <span class="acc-btn-name">{{ acc.name }}</span>
+                    <span class="acc-btn-sub">{{ acc.isTransitCard ? 'Transporte' : acc.type === 'cash' ? 'Efectivo' : 'Cuenta' }}</span>
+                  </div>
+                  @if (selectedAccountId === acc.id) {
+                    <span class="acc-btn-check">
+                      <app-icon name="check" [size]="14" color="#e2b688"></app-icon>
+                    </span>
+                  }
+                </button>
+              }
+            </div>
+
+            @if (isSelectedTransitExpense && selectedTransitFareInfo; as fareInfo) {
+              <div class="transit-fare-box">
+                <div class="transit-fare-left">
+                  <span class="transit-fare-title">
+                    <app-icon name="navigation" [size]="14" color="#e2b688"></app-icon>
+                    <span>Tarifa automática {{ selectedAccountObj?.name }}</span>
+                  </span>
+                  <span class="transit-fare-sub">
+                    {{ fareInfo.reason }}: <strong>{{ currency() }} {{ fareInfo.amount | number:'1.2-2' }}</strong> por viaje
+                  </span>
+                </div>
+                <div class="transit-fare-controls">
+                  <button
+                    type="button"
+                    class="transit-pill-btn"
+                    [class.active]="transitTripCount === 1"
+                    (click)="setTransitTrips(1)">
+                    1 viaje
+                  </button>
+                  <button
+                    type="button"
+                    class="transit-pill-btn"
+                    [class.active]="transitTripCount === 2"
+                    (click)="setTransitTrips(2)">
+                    2 viajes
+                  </button>
+                  <button
+                    type="button"
+                    class="transit-pill-btn holiday-btn"
+                    [class.active]="fareInfo.isHolidayRate"
+                    (click)="toggleTransitHoliday()">
+                    {{ fareInfo.isHolidayRate ? 'Feriado ✓' : '¿Feriado?' }}
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- 4. Categoría -->
+        @if (activeType() !== 'transfer') {
+          <div class="form-group">
+            <label>Categoría <span class="required">*</span></label>
+            <div class="category-select-grid">
+              @for (cat of availableCategories(); track cat.id) {
+                <button
+                  type="button"
+                  class="cat-chip-btn"
+                  [class.selected]="selectedCategoryId === cat.id"
+                  (click)="selectCategory(cat.id)">
+                  <span class="cat-chip-icon" [style.backgroundColor]="cat.bgColor" [style.color]="cat.color">
+                    <app-icon [name]="cat.icon" [size]="16" [color]="cat.color"></app-icon>
+                  </span>
+                  <span class="cat-chip-name">{{ cat.name }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- 5. Notas opcionales (colapsable) -->
+        @if (showNotes()) {
+          <div class="form-group">
+            <label for="exp-notes">Nota (opcional)</label>
+            <input
+              id="exp-notes"
+              type="text"
+              name="notes"
+              [(ngModel)]="notes"
+              placeholder="Detalle adicional..." />
+          </div>
+        } @else {
+          <div class="notes-toggle-row">
+            <button type="button" class="btn-toggle-notes" (click)="showNotes.set(true)">
+              <app-icon name="plus" [size]="13" color="currentColor"></app-icon>
+              <span>Añadir nota</span>
+            </button>
+          </div>
+        }
+
+        <!-- Modal Footer Pinned -->
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="close()">
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn-primary"
+            [class.btn-success]="activeType() === 'income'"
+            [disabled]="isSubmitting()">
+            <app-icon name="check" [size]="18" color="#151310"></app-icon>
+            <span>
+              {{
+                isSubmitting()
+                  ? 'Guardando...'
+                  : isEditing()
+                  ? 'Guardar cambios'
+                  : isTransferToCashOnlyCard
+                  ? 'Confirmar recarga'
+                  : activeType() === 'expense'
+                  ? 'Guardar gasto'
+                  : activeType() === 'income'
+                  ? 'Guardar ingreso'
+                  : 'Guardar transferencia'
+              }}
+            </span>
+          </button>
+        </div>
+      </form>
+  </div>
+</div>
