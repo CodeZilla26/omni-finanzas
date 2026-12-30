@@ -510,6 +510,30 @@
   color: var(--primary);
 }
 
+.daily-excluded-note {
+  font-size: 0.72rem;
+  color: var(--text-subtle);
+  padding-top: 2px;
+  border-top: 1px solid var(--surface-border-subtle);
+}
+
+.daily-excluded-all {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.inline-text-link {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.inline-text-link:hover {
+  color: #e6bf96;
+}
+
 .pulse-metrics {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -15,6 +15,7 @@ import { getLocalTodayIso } from '../utils/date.utils';
 import { TransitFareResult, calculateTransitFare } from '../utils/transit.utils';
 import { AuthService } from './auth.service';
 import { FinanceApiService, TransactionWriteContext } from './finance-api.service';
+import { ToastService } from './toast.service';
 
 const INITIAL_FILTER: TransactionFilter = {
   search: '',
@@ -36,6 +37,7 @@ const sortTxs = (list: Transaction[]): Transaction[] =>
 export class FinanceService {
   private api = inject(FinanceApiService);
   private auth = inject(AuthService);
+  private toast = inject(ToastService);
   private destroyRef = inject(DestroyRef);
 
   // Estado de carga y errores
@@ -285,6 +287,13 @@ export class FinanceService {
       const ctx = this.buildTransactionContext(data);
       const saved = await this.api.saveTransaction(data, ctx);
       this.transactions.update((list) => sortTxs([saved, ...list]));
+      const label =
+        data.type === 'income'
+          ? 'Ingreso guardado'
+          : data.type === 'transfer'
+          ? 'Transferencia registrada'
+          : 'Gasto guardado';
+      this.toast.show(label);
     });
   }
 
@@ -293,16 +302,88 @@ export class FinanceService {
       const ctx = this.buildTransactionContext(data, id);
       const saved = await this.api.saveTransaction(data, ctx, id);
       this.transactions.update((list) => sortTxs(list.map((t) => (t.id === id ? saved : t))));
+      this.toast.show('Movimiento actualizado');
     });
   }
 
   async deleteTransaction(id: string): Promise<boolean> {
+    const deletedTx = this.transactions().find((t) => t.id === id) ?? null;
     const res = await this.runMutation('No se pudo eliminar el movimiento.', async () => {
       await this.api.deleteTransaction(id);
       this.transactions.update((list) => list.filter((t) => t.id !== id));
     });
-    if (!res.ok && res.error) this.apiError.set(res.error);
-    return res.ok;
+    if (!res.ok && res.error) {
+      this.apiError.set(res.error);
+      this.toast.show(res.error, { tone: 'error' });
+      return false;
+    }
+
+    if (deletedTx) {
+      this.toast.show('Movimiento eliminado', {
+        tone: 'info',
+        actionLabel: 'Deshacer',
+        onAction: () => this.restoreTransaction(deletedTx),
+      });
+    } else {
+      this.toast.show('Movimiento eliminado', { tone: 'info' });
+    }
+    return true;
+  }
+
+  private async restoreTransaction(tx: Transaction): Promise<void> {
+    const payload: TransactionPayload = {
+      type: tx.type,
+      description: tx.description,
+      amount: tx.amount,
+      date: tx.date,
+      accountId: tx.accountId,
+      toAccountId: tx.toAccountId,
+      categoryId: tx.categoryId,
+      notes: tx.notes,
+    };
+
+    const res = await this.runMutation('No se pudo restaurar el movimiento.', async () => {
+      const sourceAccount = this.rawAccounts().find((a) => a.id === tx.accountId) ?? {
+        id: tx.accountId,
+        name: tx.accountName,
+        type: tx.isCash ? 'cash' : 'bank',
+        color: '#38bdf8',
+        icon: tx.isCash ? 'cash' : 'bank',
+        initialBalance: 0,
+      };
+      const destAccount = tx.toAccountId
+        ? this.rawAccounts().find((a) => a.id === tx.toAccountId) ?? {
+            id: tx.toAccountId,
+            name: tx.toAccountName || 'Cuenta',
+            type: 'bank',
+            color: '#38bdf8',
+            icon: 'bank',
+            initialBalance: 0,
+          }
+        : null;
+      const category = this.categoryMap().get(tx.categoryId) ?? {
+        id: tx.categoryId,
+        name: tx.categoryName,
+        type: tx.type,
+        icon: 'tag',
+        color: '#a39d92',
+        bgColor: 'rgba(163, 157, 146, 0.14)',
+      };
+
+      const restored = await this.api.saveTransaction(
+        payload,
+        { sourceAccount, destAccount, category, existingCreatedAt: tx.createdAt },
+        tx.id
+      );
+      this.transactions.update((list) =>
+        sortTxs([restored, ...list.filter((item) => item.id !== restored.id)])
+      );
+      this.toast.show('Movimiento restaurado');
+    });
+
+    if (!res.ok && res.error) {
+      this.toast.show(res.error, { tone: 'error' });
+    }
   }
 
   addAccount(data: AccountPayload): Promise<{ ok: boolean; error?: string }> {
@@ -311,6 +392,7 @@ export class FinanceService {
       this.rawAccounts.update((list) =>
         [...list, saved].sort((a, b) => a.name.localeCompare(b.name, 'es'))
       );
+      this.toast.show(`Cuenta "${saved.name}" creada`);
     });
   }
 
@@ -329,6 +411,7 @@ export class FinanceService {
           toAccountName: t.toAccountId === id ? saved.name : t.toAccountName,
         }))
       );
+      this.toast.show(`Cuenta "${saved.name}" actualizada`);
     });
   }
 
@@ -339,6 +422,7 @@ export class FinanceService {
       await this.api.deleteAccount(id);
       this.rawAccounts.update((list) => list.filter((a) => a.id !== id));
       this.apiError.set(null);
+      this.toast.show('Cuenta eliminada', { tone: 'info' });
       return { ok: true };
     } catch (err: unknown) {
       const status = (err as { status?: number })?.status;
@@ -354,6 +438,7 @@ export class FinanceService {
     return this.runMutation('No se pudo desactivar la cuenta.', async () => {
       await this.api.archiveAccount(id);
       this.rawAccounts.update((list) => list.filter((a) => a.id !== id));
+      this.toast.show('Cuenta desactivada', { tone: 'info' });
     });
   }
 

@@ -127,4 +127,33 @@ describe('AccountsViewComponent', () => {
     expect(mockFinanceService.archiveAccount).toHaveBeenCalledWith('uuid-2');
     expect(component.deletingAccount()).toBeNull();
   });
+
+  it('submits excludeFromDailyBudget when toggled and displays excluded badge on account cards', async () => {
+    const { fixture, component, mockFinanceService } = setup();
+
+    component.openAddAccountModal();
+    component.form.name = 'Ahorros USD';
+    component.form.type = 'savings';
+    component.form.initialBalance = 500;
+    component.form.excludeFromDailyBudget = true;
+    await component.submitAccountForm();
+
+    expect(mockFinanceService.addAccount).toHaveBeenCalledWith({
+      name: 'Ahorros USD',
+      type: 'savings',
+      initialBalance: 500,
+      color: '#38bdf8',
+      excludeFromDailyBudget: true,
+    });
+
+    mockFinanceService.accountsWithBalance.set([
+      { ...mockAccounts[0], excludeFromDailyBudget: true },
+      mockAccounts[1],
+    ]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.acc-excluded-strip')?.textContent).toContain(
+      'Excluida del gasto diario'
+    );
+  });
 });

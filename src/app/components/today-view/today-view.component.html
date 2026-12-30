@@ -152,8 +152,12 @@
 
       <!-- Gasto Diario hasta Fin de Mes (lógica /diario) -->
       @if (accounts().length > 0) {
+        @let scope = dailyBudgetScope();
         @let daily = dailyAllowance();
-        <div class="daily-allowance-box" [class.is-over]="daily.status === 'over'" [class.is-empty]="daily.status === 'empty'">
+        <div
+          class="daily-allowance-box"
+          [class.is-over]="!scope.allExcluded && daily.status === 'over'"
+          [class.is-empty]="!scope.allExcluded && daily.status === 'empty'">
           <div class="daily-head">
             <span class="daily-title">
               <app-icon name="calendar" [size]="14" color="#d4a373"></app-icon>
@@ -164,8 +168,13 @@
             </span>
           </div>
 
-          @if (daily.status === 'empty') {
-            <p class="daily-empty-msg">Sin saldo disponible en tu patrimonio para el resto del mes.</p>
+          @if (scope.allExcluded) {
+            <p class="daily-excluded-all">
+              Todas tus cuentas están excluidas del gasto diario. Puedes cambiarlo en
+              <button type="button" class="inline-text-link" (click)="goToView('accounts')">Cuentas</button>.
+            </p>
+          } @else if (daily.status === 'empty') {
+            <p class="daily-empty-msg">Sin saldo disponible para el resto del mes en tus cuentas incluidas.</p>
           } @else {
             <div class="daily-main-row">
               <div class="daily-primary">
@@ -216,6 +225,12 @@
                 <strong>{{ currency() }} {{ daily.nextDaysQuota | number:'1.2-2' }} / día</strong>
               </p>
             }
+          }
+
+          @if (!scope.allExcluded && scope.excludedCount > 0) {
+            <p class="daily-excluded-note">
+              Sin contar {{ scope.excludedCount }} {{ scope.excludedCount === 1 ? 'cuenta excluida' : 'cuentas excluidas' }}
+            </p>
           }
         </div>
       }

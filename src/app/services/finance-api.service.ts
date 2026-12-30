@@ -47,6 +47,7 @@ interface FirestoreCuentaDoc {
   tarifa_regular?: number | null;
   tarifa_feriado?: number | null;
   recarga_desde_efectivo?: boolean;
+  excluir_de_gasto_diario?: boolean;
   fecha_creacion: string;
 }
 
@@ -333,6 +334,10 @@ export class FinanceApiService {
       recarga_desde_efectivo: isTransit
         ? Boolean(data.rechargeFromCashOnly ?? existing?.rechargeFromCashOnly)
         : false,
+      excluir_de_gasto_diario:
+        data.excludeFromDailyBudget !== undefined
+          ? Boolean(data.excludeFromDailyBudget)
+          : Boolean(existing?.excludeFromDailyBudget),
     };
 
     if (!existing) {
@@ -390,6 +395,7 @@ export class FinanceApiService {
       regularFare: dto.tarifa_regular != null ? Number(dto.tarifa_regular) : undefined,
       holidayFare: dto.tarifa_feriado != null ? Number(dto.tarifa_feriado) : undefined,
       rechargeFromCashOnly: Boolean(dto.recarga_desde_efectivo),
+      excludeFromDailyBudget: Boolean(dto.excluir_de_gasto_diario),
     };
   }
 

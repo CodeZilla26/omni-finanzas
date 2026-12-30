@@ -10,6 +10,7 @@ interface AccountFormState {
   type: AccountType;
   initialBalance: number | null;
   color: string;
+  excludeFromDailyBudget: boolean;
   isTransitCard: boolean;
   regularFare: number | null;
   holidayFare: number | null;
@@ -21,6 +22,7 @@ const DEFAULT_ACCOUNT_FORM: AccountFormState = {
   type: 'bank',
   initialBalance: 0,
   color: '#38bdf8',
+  excludeFromDailyBudget: false,
   isTransitCard: false,
   regularFare: 0.75,
   holidayFare: 1.5,
@@ -57,6 +59,7 @@ export class AccountsViewComponent {
   readonly accountFormError = signal<string>('');
   readonly isSavingAccount = signal<boolean>(false);
   private editingWasTransitCard = false;
+  private editingWasExcluded = false;
   form: AccountFormState = { ...DEFAULT_ACCOUNT_FORM };
 
   // Delete / Archive Account modal state
@@ -84,6 +87,7 @@ export class AccountsViewComponent {
   openAddAccountModal(): void {
     this.editingAccountId.set(null);
     this.editingWasTransitCard = false;
+    this.editingWasExcluded = false;
     this.form = { ...DEFAULT_ACCOUNT_FORM };
     this.accountFormError.set('');
     this.isAccountModalOpen.set(true);
@@ -92,11 +96,13 @@ export class AccountsViewComponent {
   openEditAccountModal(acc: AccountWithBalance): void {
     this.editingAccountId.set(acc.id);
     this.editingWasTransitCard = Boolean(acc.isTransitCard);
+    this.editingWasExcluded = Boolean(acc.excludeFromDailyBudget);
     this.form = {
       name: acc.name,
       type: acc.type,
       initialBalance: acc.initialBalance,
       color: acc.color || '#38bdf8',
+      excludeFromDailyBudget: Boolean(acc.excludeFromDailyBudget),
       isTransitCard: Boolean(acc.isTransitCard),
       regularFare: acc.regularFare ?? 0.75,
       holidayFare: acc.holidayFare ?? 1.5,
@@ -129,6 +135,10 @@ export class AccountsViewComponent {
       initialBalance: Number(this.form.initialBalance) || 0,
       color: this.form.color,
     };
+
+    if (this.form.excludeFromDailyBudget || this.editingWasExcluded) {
+      payload.excludeFromDailyBudget = this.form.excludeFromDailyBudget;
+    }
 
     if (this.form.isTransitCard || this.editingWasTransitCard) {
       payload.isTransitCard = this.form.isTransitCard;

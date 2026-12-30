@@ -161,6 +161,19 @@
   color: #ef9aa0;
 }
 
+.acc-excluded-strip {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background-color: var(--primary-light);
+  border: 1px solid var(--primary-border);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
 .transit-rules-strip {
   display: flex;
   align-items: center;
@@ -374,6 +387,23 @@
 .color-btn.selected {
   border-color: #ffffff;
   transform: scale(1.15);
+}
+
+.daily-exclude-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-sub);
+  border: 1px solid var(--surface-border);
+}
+
+.daily-exclude-hint {
+  font-size: 0.76rem;
+  color: var(--text-subtle);
+  padding-left: 25px;
+  line-height: 1.35;
 }
 
 .transit-config-box {

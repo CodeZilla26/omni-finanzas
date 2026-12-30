@@ -176,6 +176,101 @@
   100% { background-position: -200% 0; }
 }
 
+/* Floating Toast Notification */
+.toast-region {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1200;
+  pointer-events: none;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.toast-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(440px, calc(100vw - 28px));
+  padding: 11px 12px 11px 14px;
+  border-radius: var(--radius-md);
+  background-color: #211f1b;
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-main);
+  font-size: 0.84rem;
+  font-weight: 500;
+  animation: toastSlideUp 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast-pill.toast-error {
+  border-color: var(--expense-red-border);
+}
+
+.toast-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--income-green);
+  flex-shrink: 0;
+}
+
+.toast-pill.toast-info .toast-dot {
+  background-color: var(--primary);
+}
+
+.toast-pill.toast-error .toast-dot {
+  background-color: var(--expense-red);
+}
+
+.toast-msg {
+  line-height: 1.35;
+}
+
+.toast-action-btn {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--primary-light);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.toast-action-btn:hover:not(:disabled) {
+  background-color: rgba(212, 163, 115, 0.22);
+  color: #f0caa2;
+}
+
+.toast-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  color: var(--text-subtle);
+  flex-shrink: 0;
+}
+
+.toast-close-btn:hover {
+  color: var(--text-main);
+  background-color: var(--surface-alt);
+}
+
+@keyframes toastSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (max-width: 860px) {
   .omni-main-shell {
     margin-left: 0;
@@ -187,5 +282,21 @@
 
   .sk-grid {
     grid-template-columns: 1fr;
+  }
+
+  .toast-region {
+    left: 14px;
+    right: 14px;
+    bottom: 78px;
+    justify-content: center;
+  }
+
+  .toast-pill {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .toast-msg {
+    flex: 1;
   }
 }

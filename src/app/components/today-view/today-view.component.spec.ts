@@ -143,4 +143,51 @@ describe('TodayViewComponent (OmniWallet Hoy)', () => {
       expect.objectContaining({ amount: 10 })
     );
   });
+
+  it('excludes accounts marked excludeFromDailyBudget from daily allowance balance and spend', () => {
+    const { fixture, component, mockFinanceService } = setup();
+
+    mockFinanceService.accountsWithBalance.set([
+      mockAccounts[0], // Scotiabank: 940 (included)
+      {
+        ...mockAccounts[1],
+        id: 'acc-savings',
+        name: 'Ahorros',
+        isTransitCard: false,
+        currentBalance: 5000,
+        excludeFromDailyBudget: true,
+      },
+    ]);
+    mockFinanceService.transactions.set([
+      mockTransactions[0], // 10 today on acc-1 (included)
+      {
+        ...mockTransactions[0],
+        id: 'tx-savings-today',
+        amount: 200,
+        accountId: 'acc-savings',
+        accountName: 'Ahorros',
+      },
+    ]);
+    fixture.detectChanges();
+
+    expect(component.dailyBudgetScope()).toEqual({
+      excludedCount: 1,
+      allExcluded: false,
+      availableBalance: 940,
+      spentToday: 10,
+    });
+    expect(fixture.nativeElement.querySelector('.daily-excluded-note')?.textContent).toContain(
+      'Sin contar 1 cuenta excluida'
+    );
+
+    mockFinanceService.accountsWithBalance.set([
+      { ...mockAccounts[0], excludeFromDailyBudget: true },
+    ]);
+    fixture.detectChanges();
+
+    expect(component.dailyBudgetScope().allExcluded).toBe(true);
+    expect(fixture.nativeElement.querySelector('.daily-excluded-all')?.textContent).toContain(
+      'Todas tus cuentas están excluidas del gasto diario'
+    );
+  });
 });

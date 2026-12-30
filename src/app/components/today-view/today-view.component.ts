@@ -82,9 +82,45 @@ export class TodayViewComponent {
     return { spent, count };
   });
 
-  readonly dailyAllowance = computed(() =>
-    calculateDailyAllowance(this.summary().totalNetWorth, this.todayStats().spent)
-  );
+  readonly dailyBudgetScope = computed(() => {
+    const accounts = this.accounts();
+    const includedIds = new Set<string>();
+    let excludedCount = 0;
+    let availableBalance = 0;
+
+    for (const acc of accounts) {
+      if (acc.excludeFromDailyBudget) {
+        excludedCount++;
+      } else {
+        includedIds.add(acc.id);
+        availableBalance += acc.currentBalance;
+      }
+    }
+
+    let spentToday = 0;
+    if (excludedCount === 0) {
+      spentToday = this.todayStats().spent;
+    } else if (includedIds.size > 0) {
+      const today = getLocalTodayIso();
+      for (const tx of this.transactions()) {
+        if (tx.date === today && tx.type === 'expense' && includedIds.has(tx.accountId)) {
+          spentToday += tx.amount;
+        }
+      }
+    }
+
+    return {
+      excludedCount,
+      allExcluded: accounts.length > 0 && includedIds.size === 0,
+      availableBalance,
+      spentToday,
+    };
+  });
+
+  readonly dailyAllowance = computed(() => {
+    const scope = this.dailyBudgetScope();
+    return calculateDailyAllowance(scope.availableBalance, scope.spentToday);
+  });
 
   readonly monthStats = computed(() => {
     const currentMonth = getLocalCurrentMonthIso();

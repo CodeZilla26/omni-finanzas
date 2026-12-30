@@ -6,6 +6,7 @@ import { App } from './app';
 import { routes } from './app.routes';
 import { AuthService, AuthUserProfile } from './services/auth.service';
 import { FinanceService } from './services/finance.service';
+import { ToastService } from './services/toast.service';
 
 describe('App', () => {
   function setup(user: AuthUserProfile | null = {
@@ -68,5 +69,30 @@ describe('App', () => {
 
     btn.click();
     expect(mockAuthService.signInWithGoogle).toHaveBeenCalled();
+  });
+
+  it('renders floating toast with Deshacer action and invokes callback on click', async () => {
+    const { fixture } = setup();
+    const toastService = TestBed.inject(ToastService);
+    const onUndo = vi.fn().mockResolvedValue(undefined);
+
+    toastService.show('Movimiento eliminado', {
+      tone: 'info',
+      actionLabel: 'Deshacer',
+      onAction: onUndo,
+    });
+    fixture.detectChanges();
+
+    const msg = fixture.nativeElement.querySelector('.toast-msg') as HTMLElement;
+    const actionBtn = fixture.nativeElement.querySelector('.toast-action-btn') as HTMLButtonElement;
+    expect(msg?.textContent).toContain('Movimiento eliminado');
+    expect(actionBtn?.textContent?.trim()).toBe('Deshacer');
+
+    actionBtn.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(onUndo).toHaveBeenCalledTimes(1);
+    expect(fixture.nativeElement.querySelector('.toast-pill')).toBeNull();
   });
 });

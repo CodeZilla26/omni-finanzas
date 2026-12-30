@@ -84,3 +84,24 @@
     <app-expense-modal></app-expense-modal>
   }
 }
+
+@if (toast(); as t) {
+  <div class="toast-region" role="status" aria-live="polite">
+    <div class="toast-pill" [class.toast-error]="t.tone === 'error'" [class.toast-info]="t.tone === 'info'">
+      <span class="toast-dot" aria-hidden="true"></span>
+      <span class="toast-msg">{{ t.message }}</span>
+      @if (t.actionLabel) {
+        <button
+          type="button"
+          class="toast-action-btn"
+          [disabled]="isToastActionBusy()"
+          (click)="triggerToastAction()">
+          {{ isToastActionBusy() ? 'Restaurando...' : t.actionLabel }}
+        </button>
+      }
+      <button type="button" class="toast-close-btn" (click)="dismissToast()" aria-label="Cerrar aviso">
+        <app-icon name="x" [size]="14" color="currentColor"></app-icon>
+      </button>
+    </div>
+  </div>
+}

@@ -71,6 +71,12 @@
             </span>
           </div>
 
+          @if (acc.excludeFromDailyBudget) {
+            <div class="acc-excluded-strip">
+              <span>Excluida del gasto diario</span>
+            </div>
+          }
+
           @if (acc.isTransitCard) {
             <div class="transit-rules-strip">
               <span>Lun–Sáb: <strong>{{ currency() }} {{ (acc.regularFare ?? 0.75) | number:'1.2-2' }}</strong></span>
@@ -176,6 +182,14 @@
               </button>
             }
           </div>
+        </div>
+
+        <div class="daily-exclude-box">
+          <label class="transit-check-row">
+            <input type="checkbox" [(ngModel)]="form.excludeFromDailyBudget" name="accExcludeDaily" />
+            <span>Excluir del gasto diario hasta fin de mes</span>
+          </label>
+          <span class="daily-exclude-hint">Útil para ahorros o fondos reservados que no entran en tu cuota diaria.</span>
         </div>
 
         <!-- Configuración opcional de Tarjeta de Transporte -->

@@ -5,6 +5,7 @@ import { HeaderComponent } from './components/header/header.component';
 import { IconComponent } from './components/icon/icon.component';
 import { AuthService } from './services/auth.service';
 import { FinanceService } from './services/finance.service';
+import { ToastService } from './services/toast.service';
 
 @Component({
   selector: 'app-root',
@@ -16,6 +17,7 @@ import { FinanceService } from './services/finance.service';
 export class App {
   private authService = inject(AuthService);
   private financeService = inject(FinanceService);
+  private toastService = inject(ToastService);
 
   readonly authReady = this.authService.authReady;
   readonly user = this.authService.user;
@@ -27,11 +29,22 @@ export class App {
   readonly hasLoaded = this.financeService.hasLoaded;
   readonly isModalOpen = this.financeService.isModalOpen;
 
+  readonly toast = this.toastService.current;
+  readonly isToastActionBusy = this.toastService.isActionBusy;
+
   signInWithGoogle(): void {
     void this.authService.signInWithGoogle();
   }
 
   retryConnection(): void {
     void this.financeService.loadAllData();
+  }
+
+  triggerToastAction(): void {
+    void this.toastService.triggerAction();
+  }
+
+  dismissToast(): void {
+    this.toastService.dismiss();
   }
 }

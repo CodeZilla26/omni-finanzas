@@ -12,6 +12,7 @@ export interface Account {
   regularFare?: number;
   holidayFare?: number;
   rechargeFromCashOnly?: boolean;
+  excludeFromDailyBudget?: boolean;
 }
 
 export interface AccountWithBalance extends Account {
@@ -86,4 +87,5 @@ export interface AccountPayload {
   regularFare?: number;
   holidayFare?: number;
   rechargeFromCashOnly?: boolean;
+  excludeFromDailyBudget?: boolean;
 }
