@@ -720,16 +720,127 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 680px) {
+  .today-page {
+    gap: 14px;
+  }
+
+  .today-greeting {
+    font-size: 1.48rem;
+  }
+
   .hero-balance-card {
-    padding: 18px;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .hero-balance-main {
+    gap: 14px;
   }
 
   .hero-amount {
-    font-size: 2rem;
+    font-size: 2.05rem;
+  }
+
+  .hero-currency {
+    font-size: 1.2rem;
+  }
+
+  .hero-splits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+
+  .split-pill {
+    min-width: 0;
+    padding: 9px 12px;
+  }
+
+  .split-value {
+    font-size: 0.94rem;
+  }
+
+  .hero-accounts-strip {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding-top: 12px;
+  }
+
+  .hero-accounts-chips {
+    flex: 1;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .hero-accounts-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero-acc-chip {
+    flex-shrink: 0;
+    padding: 6px 11px;
+  }
+
+  .transit-quick-card {
+    padding: 14px 16px;
+  }
+
+  .transit-actions {
+    width: 100%;
+  }
+
+  .btn-transit-trip {
+    flex: 1;
+    min-height: 40px;
+  }
+
+  .btn-transit-holiday,
+  .btn-transit-recharge {
+    min-height: 40px;
+  }
+
+  .transit-recharge-bar {
+    gap: 8px;
+  }
+
+  .recharge-custom-form {
+    width: 100%;
+  }
+
+  .recharge-input {
+    flex: 1;
+    width: auto;
+  }
+
+  .pulse-card,
+  .recent-activity-card {
+    padding: 16px;
+  }
+
+  .daily-allowance-box {
+    padding: 12px 14px;
+  }
+
+  .daily-amount {
+    font-size: 1.32rem;
   }
 
   .pulse-metrics {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .pulse-stat {
+    padding: 11px 12px;
+  }
+
+  .pulse-value {
+    font-size: 1.12rem;
   }
 }

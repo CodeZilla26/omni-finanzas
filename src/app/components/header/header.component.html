@@ -96,25 +96,29 @@
         <app-icon name="log-out" [size]="16" color="currentColor"></app-icon>
       </button>
     }
-    <button type="button" class="btn-primary mobile-add-btn" (click)="onOpenModal()">
-      <app-icon name="plus" [size]="16" color="#151310"></app-icon>
-      <span>Registrar</span>
-    </button>
   </div>
 </header>
 
-<!-- Mobile Bottom Tab Bar (3 tabs) -->
+<!-- Mobile Bottom Dock (3 views + thumb-friendly primary CTA) -->
 <nav class="mobile-bottom-nav" aria-label="Navegación móvil">
   <a class="mobile-tab" routerLink="/hoy" routerLinkActive="active">
-    <app-icon name="sun" [size]="19" color="currentColor"></app-icon>
+    <app-icon name="sun" [size]="20" color="currentColor"></app-icon>
     <span>Hoy</span>
   </a>
   <a class="mobile-tab" routerLink="/historial" routerLinkActive="active">
-    <app-icon name="layers" [size]="19" color="currentColor"></app-icon>
+    <app-icon name="layers" [size]="20" color="currentColor"></app-icon>
     <span>Historial</span>
   </a>
   <a class="mobile-tab" routerLink="/cuentas" routerLinkActive="active">
-    <app-icon name="bank" [size]="19" color="currentColor"></app-icon>
+    <app-icon name="bank" [size]="20" color="currentColor"></app-icon>
     <span>Cuentas</span>
   </a>
+  <button
+    type="button"
+    class="mobile-dock-add"
+    (click)="onOpenModal()"
+    aria-label="Registrar movimiento">
+    <app-icon name="plus" [size]="19" color="#151310"></app-icon>
+    <span>Nuevo</span>
+  </button>
 </nav>

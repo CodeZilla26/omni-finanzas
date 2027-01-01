@@ -1,15 +1,15 @@
 .omni-main-shell {
   margin-left: var(--sidebar-width);
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* Auth Screen */
 .auth-screen {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 16px;
+  padding: calc(24px + var(--safe-top)) 16px calc(24px + var(--safe-bottom));
   background: radial-gradient(circle at top, rgba(212, 163, 115, 0.08), transparent 55%), var(--bg-app);
 }
 
@@ -277,7 +277,7 @@
   }
 
   .omni-content-wrap {
-    padding: 16px 14px 86px;
+    padding: 14px 12px calc(var(--mobile-nav-height) + var(--safe-bottom) + 26px);
   }
 
   .sk-grid {
@@ -285,9 +285,9 @@
   }
 
   .toast-region {
-    left: 14px;
-    right: 14px;
-    bottom: 78px;
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--mobile-nav-height) + var(--safe-bottom) + 12px);
     justify-content: center;
   }
 

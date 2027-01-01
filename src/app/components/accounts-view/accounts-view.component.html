@@ -161,6 +161,7 @@
             <input
               id="acc-balance-input"
               type="number"
+              inputmode="decimal"
               [(ngModel)]="form.initialBalance"
               name="accBalance"
               step="0.01"
@@ -206,6 +207,7 @@
                 <input
                   id="acc-fare-reg"
                   type="number"
+                  inputmode="decimal"
                   [(ngModel)]="form.regularFare"
                   name="accFareReg"
                   step="0.05"
@@ -217,6 +219,7 @@
                 <input
                   id="acc-fare-hol"
                   type="number"
+                  inputmode="decimal"
                   [(ngModel)]="form.holidayFare"
                   name="accFareHol"
                   step="0.05"

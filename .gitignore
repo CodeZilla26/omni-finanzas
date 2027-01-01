@@ -46,3 +46,8 @@ Thumbs.db
 # Respaldos locales personales (no subir a repositorios públicos)
 migracion_mysql_finanzas.json
 *serviceAccount*.json
+
+# Credenciales y llaves de firma Android (inyectar vía GitHub Secrets en CI)
+android/app/google-services.json
+*.jks
+*.keystore

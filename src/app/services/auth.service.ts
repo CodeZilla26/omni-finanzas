@@ -1,8 +1,11 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import {
   GoogleAuthProvider,
   User,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithPopup,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
@@ -63,12 +66,31 @@ export class AuthService {
     this.authError.set(null);
 
     try {
+      if (Capacitor.isNativePlatform()) {
+        const result = await FirebaseAuthentication.signInWithGoogle();
+        const idToken = result.credential?.idToken;
+        if (!idToken) {
+          this.authError.set(
+            'No se recibió el token de Google. Verifica google-services.json y la huella SHA-1 en Firebase Console.'
+          );
+          return false;
+        }
+        const credential = GoogleAuthProvider.credential(idToken);
+        await signInWithCredential(firebaseAuth, credential);
+        return true;
+      }
+
       await signInWithPopup(firebaseAuth, this.googleProvider);
       return true;
     } catch (err: unknown) {
       const fbErr = err as { code?: string; message?: string };
-      if (fbErr?.code === 'auth/popup-closed-by-user') {
-        this.authError.set('Cerraste la ventana de acceso antes de completar el inicio de sesión.');
+      const msgLower = (fbErr?.message || '').toLowerCase();
+      if (
+        fbErr?.code === 'auth/popup-closed-by-user' ||
+        msgLower.includes('cancel') ||
+        msgLower.includes('12501')
+      ) {
+        this.authError.set('Cancelaste el inicio de sesión antes de completarlo.');
       } else if (fbErr?.code === 'auth/unauthorized-domain') {
         this.authError.set(
           'Este dominio no está autorizado en Firebase Auth. Agrégalo en Firebase Console → Authentication → Settings → Authorized domains.'
@@ -90,6 +112,13 @@ export class AuthService {
 
   async signOut(): Promise<void> {
     this.authError.set(null);
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await FirebaseAuthentication.signOut();
+      } catch {
+        // Ignorar si ya no había sesión nativa
+      }
+    }
     await firebaseSignOut(firebaseAuth);
   }
 }
