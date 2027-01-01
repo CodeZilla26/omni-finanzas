@@ -15,6 +15,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "529365223021-4j0i0l8ef82vqk2ikj1oql7b70jvgcq6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.omniwallet.app",
+            "certificate_hash": "d9dd39227914ebaec6aedb51e1b09fd2210940a5"
+          }
+        },
+        {
           "client_id": "529365223021-ljlo0nen1ebkpba1rrt64e1gu9c1vten.apps.googleusercontent.com",
           "client_type": 3
         }

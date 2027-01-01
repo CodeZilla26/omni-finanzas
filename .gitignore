@@ -48,6 +48,7 @@ migracion_mysql_finanzas.json
 *serviceAccount*.json
 
 # Credenciales y llaves de firma Android (inyectar vía GitHub Secrets en CI)
+google-services.json
 android/app/google-services.json
 *.jks
 *.keystore
