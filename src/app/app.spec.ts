@@ -21,7 +21,10 @@ describe('App', () => {
       isSigningIn: signal(false),
       authError: signal<string | null>(null),
       isAuthenticated: signal(user !== null),
-      signInWithGoogle: vi.fn(),
+      clearError: vi.fn(),
+      signInWithEmail: vi.fn().mockResolvedValue(true),
+      signUpWithEmail: vi.fn().mockResolvedValue(true),
+      sendPasswordReset: vi.fn().mockResolvedValue(true),
       signOut: vi.fn(),
     };
 
@@ -61,14 +64,39 @@ describe('App', () => {
     expect(fixture.nativeElement.querySelector('app-header')).toBeTruthy();
   });
 
-  it('should show Google sign-in screen when not authenticated', () => {
-    const { fixture, mockAuthService } = setup(null);
-    const btn = fixture.nativeElement.querySelector('button.btn-google') as HTMLButtonElement;
-    expect(btn).toBeTruthy();
-    expect(btn.textContent).toContain('Continuar con Google');
+  it('should show email/password login and switch to Crear cuenta without Google button', async () => {
+    const { fixture, app, mockAuthService } = setup(null);
+    const el = fixture.nativeElement as HTMLElement;
 
-    btn.click();
-    expect(mockAuthService.signInWithGoogle).toHaveBeenCalled();
+    expect(el.querySelector('button.btn-google')).toBeNull();
+
+    app.authEmail = 'personal@omniwallet.dev';
+    app.authPassword = 'secret123';
+    await app.submitAuthForm();
+    expect(mockAuthService.signInWithEmail).toHaveBeenCalledWith(
+      'personal@omniwallet.dev',
+      'secret123'
+    );
+
+    // Switch to Crear cuenta mode
+    app.setAuthMode('register');
+    fixture.detectChanges();
+
+    app.authName = 'Sebastián';
+    app.authEmail = 'nuevo@omniwallet.dev';
+    app.authPassword = 'secret123';
+    app.authConfirmPassword = 'otra';
+    await app.submitAuthForm();
+    expect(app.localAuthError()).toBe('Las contraseñas no coinciden.');
+    expect(mockAuthService.signUpWithEmail).not.toHaveBeenCalled();
+
+    app.authConfirmPassword = 'secret123';
+    await app.submitAuthForm();
+    expect(mockAuthService.signUpWithEmail).toHaveBeenCalledWith(
+      'nuevo@omniwallet.dev',
+      'secret123',
+      'Sebastián'
+    );
   });
 
   it('renders floating toast with Deshacer action and invokes callback on click', async () => {

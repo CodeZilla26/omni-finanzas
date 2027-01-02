@@ -1,13 +1,12 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Capacitor } from '@capacitor/core';
-import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import {
-  GoogleAuthProvider,
   User,
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
-  signInWithCredential,
-  signInWithPopup,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
   signOut as firebaseSignOut,
+  updateProfile,
 } from 'firebase/auth';
 import { firebaseAuth } from './firebase.config';
 
@@ -29,11 +28,7 @@ export class AuthService {
 
   readonly isAuthenticated = computed<boolean>(() => this.user() !== null);
 
-  private readonly googleProvider = new GoogleAuthProvider();
-
   constructor() {
-    this.googleProvider.setCustomParameters({ prompt: 'select_account' });
-
     onAuthStateChanged(
       firebaseAuth,
       (fbUser: User | null) => {
@@ -61,49 +56,87 @@ export class AuthService {
     return this.user()?.uid ?? firebaseAuth.currentUser?.uid ?? null;
   }
 
-  async signInWithGoogle(): Promise<boolean> {
+  clearError(): void {
+    this.authError.set(null);
+  }
+
+  async signInWithEmail(email: string, password: string): Promise<boolean> {
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !password) {
+      this.authError.set('Ingresa tu correo electrónico y contraseña.');
+      return false;
+    }
+
     this.isSigningIn.set(true);
     this.authError.set(null);
 
     try {
-      if (Capacitor.isNativePlatform()) {
-        const result = await FirebaseAuthentication.signInWithGoogle();
-        const idToken = result.credential?.idToken;
-        if (!idToken) {
-          this.authError.set(
-            'No se recibió el token de Google. Verifica google-services.json y la huella SHA-1 en Firebase Console.'
-          );
-          return false;
-        }
-        const credential = GoogleAuthProvider.credential(idToken);
-        await signInWithCredential(firebaseAuth, credential);
-        return true;
-      }
-
-      await signInWithPopup(firebaseAuth, this.googleProvider);
+      await signInWithEmailAndPassword(firebaseAuth, cleanEmail, password);
       return true;
     } catch (err: unknown) {
-      const fbErr = err as { code?: string; message?: string };
-      const msgLower = (fbErr?.message || '').toLowerCase();
-      if (
-        fbErr?.code === 'auth/popup-closed-by-user' ||
-        msgLower.includes('cancel') ||
-        msgLower.includes('12501')
-      ) {
-        this.authError.set('Cancelaste el inicio de sesión antes de completarlo.');
-      } else if (fbErr?.code === 'auth/unauthorized-domain') {
-        this.authError.set(
-          'Este dominio no está autorizado en Firebase Auth. Agrégalo en Firebase Console → Authentication → Settings → Authorized domains.'
-        );
-      } else if (fbErr?.code === 'auth/operation-not-allowed') {
-        this.authError.set(
-          'El proveedor Google no está habilitado aún en Firebase Console → Authentication → Sign-in method.'
-        );
-      } else {
-        this.authError.set(
-          fbErr?.message || 'No fue posible iniciar sesión con Google. Intenta de nuevo.'
-        );
+      this.authError.set(this.mapAuthError(err));
+      return false;
+    } finally {
+      this.isSigningIn.set(false);
+    }
+  }
+
+  async signUpWithEmail(
+    email: string,
+    password: string,
+    displayName?: string
+  ): Promise<boolean> {
+    const cleanEmail = email.trim();
+    const cleanName = (displayName || '').trim();
+    if (!cleanEmail || !password) {
+      this.authError.set('Completa tu correo electrónico y contraseña.');
+      return false;
+    }
+    if (password.length < 6) {
+      this.authError.set('La contraseña debe tener al menos 6 caracteres.');
+      return false;
+    }
+
+    this.isSigningIn.set(true);
+    this.authError.set(null);
+
+    try {
+      const cred = await createUserWithEmailAndPassword(firebaseAuth, cleanEmail, password);
+      if (cleanName) {
+        await updateProfile(cred.user, { displayName: cleanName });
+        this.user.set({
+          uid: cred.user.uid,
+          email: cred.user.email || cleanEmail,
+          displayName: cleanName,
+          photoURL: cred.user.photoURL,
+        });
       }
+      return true;
+    } catch (err: unknown) {
+      this.authError.set(this.mapAuthError(err));
+      return false;
+    } finally {
+      this.isSigningIn.set(false);
+    }
+  }
+
+  async sendPasswordReset(email: string): Promise<boolean> {
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      this.authError.set(
+        'Escribe tu correo electrónico arriba para enviarte el enlace de recuperación.'
+      );
+      return false;
+    }
+
+    this.isSigningIn.set(true);
+    this.authError.set(null);
+
+    try {
+      await sendPasswordResetEmail(firebaseAuth, cleanEmail);
+      return true;
+    } catch (err: unknown) {
+      this.authError.set(this.mapAuthError(err));
       return false;
     } finally {
       this.isSigningIn.set(false);
@@ -112,13 +145,31 @@ export class AuthService {
 
   async signOut(): Promise<void> {
     this.authError.set(null);
-    if (Capacitor.isNativePlatform()) {
-      try {
-        await FirebaseAuthentication.signOut();
-      } catch {
-        // Ignorar si ya no había sesión nativa
-      }
-    }
     await firebaseSignOut(firebaseAuth);
+  }
+
+  private mapAuthError(err: unknown): string {
+    const fbErr = err as { code?: string; message?: string };
+
+    switch (fbErr?.code) {
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+        return 'Correo o contraseña incorrectos.';
+      case 'auth/invalid-email':
+        return 'El formato del correo electrónico no es válido.';
+      case 'auth/email-already-in-use':
+        return 'Ya existe una cuenta con este correo. Inicia sesión con tu contraseña.';
+      case 'auth/weak-password':
+        return 'La contraseña debe tener al menos 6 caracteres.';
+      case 'auth/too-many-requests':
+        return 'Demasiados intentos seguidos. Espera unos minutos e intenta de nuevo.';
+      case 'auth/network-request-failed':
+        return 'Sin conexión a internet. Verifica tu red e intenta de nuevo.';
+      case 'auth/operation-not-allowed':
+        return 'El acceso con correo y contraseña no está habilitado en Firebase Console → Authentication → Sign-in method.';
+      default:
+        return fbErr?.message || 'No fue posible completar el acceso. Intenta de nuevo.';
+    }
   }
 }
